@@ -1,0 +1,295 @@
+- =====================================================
+-- PROJECT: EMPLOYEE MANAGEMENT SYSTEM
+-- DATABASE: MySQL
+-- AUTHOR: M. Prasanna Lakshmi
+-- =====================================================
+
+
+-- 1. CREATE DATABASE
+
+CREATE DATABASE EmployeeDB;
+
+USE EmployeeDB;
+
+
+-- 2. CREATE DEPARTMENT TABLE
+
+CREATE TABLE Department (
+    dept_id INT PRIMARY KEY,
+    dept_name VARCHAR(50) NOT NULL,
+    location VARCHAR(50)
+);
+
+
+-- 3. CREATE EMPLOYEE TABLE
+
+CREATE TABLE Employee (
+    emp_id INT PRIMARY KEY AUTO_INCREMENT,
+    emp_name VARCHAR(50) NOT NULL,
+    age INT,
+    gender VARCHAR(10),
+    email VARCHAR(100) UNIQUE,
+    phone VARCHAR(15),
+    salary DECIMAL(10,2),
+    dept_id INT,
+    joining_date DATE,
+    FOREIGN KEY (dept_id)
+        REFERENCES Department(dept_id)
+);
+
+
+-- 4. INSERT DEPARTMENT RECORDS
+
+INSERT INTO Department VALUES
+(101, 'IT', 'Bangalore'),
+(102, 'HR', 'Chennai'),
+(103, 'Finance', 'Hyderabad'),
+(104, 'Testing', 'Pune'),
+(105, 'Support', 'Bangalore');
+
+
+-- 5. INSERT EMPLOYEE RECORDS
+
+INSERT INTO Employee
+(emp_name, age, gender, email, phone,
+ salary, dept_id, joining_date)
+VALUES
+('Ravi', 24, 'Male', 'ravi@gmail.com',
+ '9876543210', 30000, 101, '2025-01-15'),
+
+('Priya', 25, 'Female', 'priya@gmail.com',
+ '9876543211', 35000, 102, '2025-02-10'),
+
+('Kiran', 26, 'Male', 'kiran@gmail.com',
+ '9876543212', 45000, 101, '2024-06-20'),
+
+('Sneha', 23, 'Female', 'sneha@gmail.com',
+ '9876543213', 28000, 103, '2025-04-12'),
+
+('Arun', 27, 'Male', 'arun@gmail.com',
+ '9876543214', 50000, 104, '2023-08-15'),
+
+('Divya', 24, 'Female', 'divya@gmail.com',
+ '9876543215', 40000, 101, '2025-05-18'),
+
+('Manoj', 28, 'Male', 'manoj@gmail.com',
+ '9876543216', 32000, 103, '2024-09-10'),
+
+('Anu', 22, 'Female', 'anu@gmail.com',
+ '9876543217', 38000, 102, '2025-07-01');
+
+
+-- 6. DISPLAY ALL RECORDS
+
+SELECT * FROM Employee;
+
+SELECT * FROM Department;
+
+
+-- 7. DISPLAY EMPLOYEE DETAILS WITH DEPARTMENT
+
+SELECT
+    e.emp_id,
+    e.emp_name,
+    e.age,
+    e.salary,
+    d.dept_name,
+    d.location
+FROM Employee e
+INNER JOIN Department d
+ON e.dept_id = d.dept_id;
+
+
+-- 8. ADD A NEW EMPLOYEE
+
+INSERT INTO Employee
+(emp_name, age, gender, email, phone,
+ salary, dept_id, joining_date)
+VALUES
+('Rahul', 25, 'Male', 'rahul@gmail.com',
+ '9876543218', 42000, 105, '2025-08-01');
+
+
+-- 9. UPDATE EMPLOYEE SALARY
+
+UPDATE Employee
+SET salary = 40000
+WHERE emp_id = 1;
+
+
+-- 10. DELETE EMPLOYEE RECORD
+
+DELETE FROM Employee
+WHERE emp_id = 8;
+
+
+-- 11. SEARCH EMPLOYEE BY ID
+
+SELECT *
+FROM Employee
+WHERE emp_id = 3;
+
+
+-- 12. FIND HIGHEST SALARY
+
+SELECT MAX(salary) AS highest_salary
+FROM Employee;
+
+
+-- 13. FIND LOWEST SALARY
+
+SELECT MIN(salary) AS lowest_salary
+FROM Employee;
+
+
+-- 14. FIND AVERAGE SALARY
+
+SELECT AVG(salary) AS average_salary
+FROM Employee;
+
+
+-- 15. COUNT TOTAL EMPLOYEES
+
+SELECT COUNT(*) AS total_employees
+FROM Employee;
+
+
+-- 16. FIND EMPLOYEES WITH SALARY ABOVE 35000
+
+SELECT *
+FROM Employee
+WHERE salary > 35000;
+
+
+-- 17. DEPARTMENT-WISE EMPLOYEE COUNT
+
+SELECT
+    dept_id,
+    COUNT(*) AS total_employees
+FROM Employee
+GROUP BY dept_id;
+
+
+-- 18. DEPARTMENT-WISE SALARY REPORT
+
+SELECT
+    dept_id,
+    SUM(salary) AS total_salary,
+    AVG(salary) AS average_salary
+FROM Employee
+GROUP BY dept_id;
+
+
+-- 19. DISPLAY DEPARTMENTS HAVING MORE THAN
+-- ONE EMPLOYEE
+
+SELECT
+    dept_id,
+    COUNT(*) AS total_employees
+FROM Employee
+GROUP BY dept_id
+HAVING COUNT(*) > 1;
+
+
+-- 20. DISPLAY EMPLOYEES IN DESCENDING
+-- ORDER OF SALARY
+
+SELECT *
+FROM Employee
+ORDER BY salary DESC;
+
+
+-- 21. FIND EMPLOYEES WHOSE NAME STARTS WITH A
+
+SELECT *
+FROM Employee
+WHERE emp_name LIKE 'A%';
+
+
+-- 22. FIND EMPLOYEES EARNING MORE THAN
+-- AVERAGE SALARY
+
+SELECT *
+FROM Employee
+WHERE salary > (
+    SELECT AVG(salary)
+    FROM Employee
+);
+
+
+-- 23. FIND SECOND HIGHEST SALARY
+
+SELECT MAX(salary) AS second_highest_salary
+FROM Employee
+WHERE salary < (
+    SELECT MAX(salary)
+    FROM Employee
+);
+
+
+-- 24. LEFT JOIN
+
+SELECT
+    d.dept_name,
+    e.emp_name
+FROM Department d
+LEFT JOIN Employee e
+ON d.dept_id = e.dept_id;
+
+
+-- 25. CREATE EMPLOYEE DETAILS VIEW
+
+CREATE VIEW EmployeeDetails AS
+SELECT
+    e.emp_id,
+    e.emp_name,
+    e.salary,
+    d.dept_name,
+    d.location
+FROM Employee e
+INNER JOIN Department d
+ON e.dept_id = d.dept_id;
+
+
+-- DISPLAY VIEW
+
+SELECT * FROM EmployeeDetails;
+
+
+-- 26. CREATE STORED PROCEDURE
+
+DELIMITER //
+
+CREATE PROCEDURE GetAllEmployees()
+BEGIN
+    SELECT * FROM Employee;
+END //
+
+DELIMITER ;
+
+
+-- EXECUTE STORED PROCEDURE
+
+CALL GetAllEmployees();
+
+
+-- 27. CREATE TRIGGER TO VALIDATE SALARY
+
+DELIMITER //
+
+CREATE TRIGGER ValidateSalary
+BEFORE INSERT ON Employee
+FOR EACH ROW
+BEGIN
+    IF NEW.salary < 0 THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Salary cannot be negative';
+    END IF;
+END //
+
+DELIMITER ;
+
+
+-- =====================================================
+-- END OF EMPLOYEE MANAGEMENT SYSTEM PROJECT
+-- =====================================================
